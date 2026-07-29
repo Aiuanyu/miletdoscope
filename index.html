@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>miletdoscope</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="css/style.css?v=4">
+</head>
+<body>
+    <!-- App Background to bypass Stylus overrides -->
+    <div id="app-bg" class="app-bg"></div>
+    <!-- Sidebar Playlist -->
+    <aside id="sidebar" class="sidebar hidden-sidebar">
+        <div class="sidebar-header">
+            <h2>Playlist</h2>
+            <button id="close-sidebar-btn" class="icon-btn">×</button>
+        </div>
+        <ul id="playlist-container" class="playlist-list">
+            <!-- Playlist items will be populated by app.js -->
+        </ul>
+    </aside>
+
+    <!-- Overlay for start button to meet browser autoplay policies -->
+    <div id="start-overlay" class="overlay">
+        <h1 class="title">miletdoscope</h1>
+        <p class="subtitle">Experience milet's music and lyrics</p>
+        <button id="start-btn" class="primary-btn">Start Listening</button>
+    </div>
+
+    <!-- Main Content Area -->
+    <div id="main-content" class="main-content hidden">
+        <!-- Header Controls -->
+        <header class="top-controls">
+            <button id="menu-btn" class="icon-btn">☰</button>
+            <button id="mode-toggle-btn" class="mode-btn">隨機播放 (Random)</button>
+        </header>
+
+        <!-- Lyrics Container -->
+        <div id="lyrics-container" class="lyrics-container">
+            <p id="lyrics-text" class="lyrics-text">♪ Loading lyrics... ♪</p>
+        </div>
+
+        <!-- Spotify IFrame API Script -->
+        <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+        
+        <!-- Spotify Player Container -->
+        <div class="player-wrapper">
+            <div id="embed-iframe"></div>
+        </div>
+    </div>
+
+    <!-- Data and App Logic -->
+    <script src="js/lyrics_db.js?v=4"></script>
+    <script src="js/app.js?v=4"></script>
+</body>
+</html>

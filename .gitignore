@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+._*
+
+# FreeFileSync
+.sync.ffs_db
+*.ffs_gui
+
+# Editors
+.vscode/
+.idea/
+
+# Temporary
+commit_msg.txt
+
+# Node
+node_modules/
