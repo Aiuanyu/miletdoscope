@@ -1,3 +1,4 @@
+const trackList = typeof playlistData !== 'undefined' ? playlistData : [];
 let embedController = null;
 let currentTrackId = null;
 let isRandomMode = false;
@@ -49,7 +50,11 @@ function populatePlaylist() {
     
     trackList.forEach((track, index) => {
         const li = document.createElement('li');
-        li.textContent = `${index + 1}. ${track.title}`;
+        let innerHtml = `${index + 1}. ${track.title}`;
+        if (track.validated) {
+            innerHtml += ' <span class="validated-icon">✓</span>';
+        }
+        li.innerHTML = innerHtml;
         li.dataset.trackId = track.id;
         li.dataset.index = index;
         
@@ -80,8 +85,8 @@ function updateActiveSidebarItem(trackId) {
 window.onSpotifyIframeApiReady = (IFrameAPI) => {
     const element = document.getElementById('embed-iframe');
     
-    // Start with the first track in the array by default
-    const initialTrackId = trackList.length > 0 ? trackList[0].id : '';
+    // Start with a random track by default
+    const initialTrackId = trackList.length > 0 ? trackList[Math.floor(Math.random() * trackList.length)].id : '';
     
     const options = {
         width: '100%',
@@ -183,9 +188,17 @@ function updateLyrics(trackId) {
     setTimeout(() => {
         // Find track in DB
         const track = trackList.find(t => t.id === trackId);
-        const newLyrics = track ? track.lyrics : "♪ Enjoying milet's music... ♪";
+        let newLyrics = "♪ Enjoying milet's music... ♪";
+        if (track && track.lyrics && track.lyrics.length > 0) {
+            newLyrics = track.lyrics[0].text;
+        }
         
-        lyricsElement.textContent = newLyrics;
+        // Use marked.parse if marked is available, otherwise fallback to textContent
+        if (typeof marked !== 'undefined') {
+            lyricsElement.innerHTML = marked.parse(newLyrics);
+        } else {
+            lyricsElement.textContent = newLyrics;
+        }
         
         lyricsElement.classList.remove('fade-out');
         lyricsElement.classList.add('fade-in');

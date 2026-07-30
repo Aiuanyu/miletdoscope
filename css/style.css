@@ -224,3 +224,123 @@ body {
     background-color: #0a0a0a !important;
     z-index: -999;
 }
+
+/* Sidebar Hover Trigger */
+.sidebar-hover-trigger {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 20px;
+    height: 100vh;
+    z-index: 150;
+    /* Transparent trigger area on the left edge */
+}
+
+/* Let the sidebar stay open when hovered */
+.sidebar:hover, .sidebar-hover-trigger:hover + .sidebar {
+    transform: translateX(0) !important;
+}
+
+/* Markdown Rendering Overrides */
+.lyrics-container {
+    align-items: flex-start; /* top align */
+    justify-content: flex-start;
+    padding: 2rem;
+    overflow-y: auto;
+    text-align: left;
+    /* Fix scrolling area */
+    height: calc(100vh - 152px - 80px); /* Subtract player height and header */
+}
+
+.lyrics-text {
+    font-size: 1.2rem;
+    font-weight: 400;
+    text-shadow: none;
+    color: #e0e0e0;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.validated-icon {
+    color: inherit;
+    opacity: 0.5;
+    margin-left: 8px;
+    font-size: 0.9em;
+}
+
+.lyrics-text h1, .lyrics-text h2, .lyrics-text h3 {
+    color: #a8edea;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.lyrics-text h4 {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    color: #fff;
+}
+
+.lyrics-text p {
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.lyrics-text ul, .lyrics-text ol {
+    margin-bottom: 1rem;
+    padding-left: 2rem;
+}
+
+.lyrics-text li {
+    margin-bottom: 0.5rem;
+}
+
+.lyrics-text blockquote {
+    border-left: 4px solid #a8edea;
+    padding-left: 1rem;
+    margin-bottom: 1rem;
+    color: #bbb;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 0.5rem 1rem;
+    border-radius: 0 4px 4px 0;
+}
+
+.lyrics-text a {
+    color: #fed6e3;
+    text-decoration: none;
+}
+
+.lyrics-text a:hover {
+    text-decoration: underline;
+}
+
+.lyrics-text hr {
+    border: none;
+    border-top: 1px solid #333;
+    margin: 2rem 0;
+}
+
+.lyrics-text table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.lyrics-text th, .lyrics-text td {
+    border: 1px solid #333;
+    padding: 0.75rem;
+    text-align: left;
+}
+
+.lyrics-text th {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+ruby {
+    ruby-position: over;
+    ruby-align: center;
+}
+rt {
+    font-size: 0.7em;
+    color: #888;
+}
