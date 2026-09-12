@@ -1,63 +1,93 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-TW">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>miletdoscope</title>
     <!-- Modern Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Outfit:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
     <!-- Main Stylesheet -->
-    <link rel="stylesheet" href="css/style.css?v=4">
-</head>
-<body>
+    <link rel="stylesheet" href="css/style.css?v=9" />
+  </head>
+  <body>
     <!-- App Background to bypass Stylus overrides -->
     <div id="app-bg" class="app-bg"></div>
     <!-- Sidebar Hover Trigger -->
     <div id="sidebar-hover-trigger" class="sidebar-hover-trigger"></div>
-    
+
     <!-- Sidebar Playlist -->
     <aside id="sidebar" class="sidebar hidden-sidebar">
-        <div class="sidebar-header">
-            <h2>Playlist</h2>
-            <button id="close-sidebar-btn" class="icon-btn">×</button>
-        </div>
-        <ul id="playlist-container" class="playlist-list">
-            <!-- Playlist items will be populated by app.js -->
-        </ul>
+      <div class="sidebar-header">
+        <h2>Playlist</h2>
+        <button id="close-sidebar-btn" class="icon-btn">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <ul id="playlist-container" class="playlist-list">
+        <!-- Playlist items will be populated by app.js -->
+      </ul>
     </aside>
 
     <!-- Overlay for start button to meet browser autoplay policies -->
     <div id="start-overlay" class="overlay">
-        <h1 class="title">miletdoscope</h1>
-        <p class="subtitle">Experience milet's music and lyrics</p>
-        <button id="start-btn" class="primary-btn">Start Listening</button>
+      <h1 class="title">miletdoscope</h1>
+      <p class="subtitle">Experience milet's music and lyrics</p>
+      <button id="start-btn" class="primary-btn" title="點擊或按 Enter ⏎ 開始聆聽">Start Listening ⏎</button>
     </div>
 
     <!-- Main Content Area -->
     <div id="main-content" class="main-content hidden">
-        <!-- Header Controls -->
-        <header class="top-controls">
-            <button id="menu-btn" class="icon-btn">☰</button>
-            <button id="mode-toggle-btn" class="mode-btn">隨機播放 (Random)</button>
-        </header>
+      <!-- Header Controls -->
+      <header class="top-controls">
+        <button id="menu-btn" class="icon-btn" title="播放清單 / Playlist">
+          <i class="fas fa-bars"></i>
+        </button>
+        <button id="prev-track-btn" class="icon-btn" title="上一首 / Previous">
+          <i class="fas fa-step-backward"></i>
+        </button>
+        <button id="mode-toggle-btn" class="icon-btn" title="隨機播放 / Random">
+          <i id="mode-icon" class="fas fa-random"></i>
+        </button>
+        <button id="repeat-track-btn" class="icon-btn inactive" title="反覆播放這首曲子 / Repeat Track (雙擊立即重播)">
+          <i id="repeat-icon" class="fas fa-redo"></i>
+          <span id="repeat-badge" class="repeat-badge">1</span>
+        </button>
+        <button id="next-track-btn" class="icon-btn" title="下一首 / Next">
+          <i class="fas fa-step-forward"></i>
+        </button>
+        <button
+          id="autoscroll-toggle-btn"
+          class="icon-btn"
+          title="自動捲動鎖定 / Auto-scroll Locked"
+        >
+          <i id="autoscroll-icon" class="fas fa-lock"></i>
+        </button>
+      </header>
 
-        <!-- Lyrics Container -->
-        <div id="lyrics-container" class="lyrics-container">
-            <p id="lyrics-text" class="lyrics-text">♪ Loading lyrics... ♪</p>
-        </div>
+      <!-- Lyrics Container -->
+      <div id="lyrics-container" class="lyrics-container">
+        <p id="lyrics-text" class="lyrics-text">♪ Loading lyrics... ♪</p>
+      </div>
 
-        <!-- Spotify IFrame API Script -->
-        <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
-        
-        <!-- Spotify Player Container -->
-        <div class="player-wrapper">
-            <div id="embed-iframe"></div>
-        </div>
+      <!-- Spotify IFrame API Script -->
+      <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+
+      <!-- Spotify Player Container -->
+      <div class="player-wrapper">
+        <div id="embed-iframe"></div>
+      </div>
     </div>
 
     <!-- Data and App Logic -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="js/lyrics_db.js?v=4"></script>
-    <script src="js/app.js?v=4"></script>
-</body>
+    <script src="js/lyrics_db.js?v=10"></script>
+    <script src="js/app.js?v=17"></script>
+  </body>
 </html>

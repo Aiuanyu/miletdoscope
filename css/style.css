@@ -1,4 +1,11 @@
 /* Reset and Base Styles */
+:root {
+    --body-font: 'Baskerville', 'jf蘭陽明體2.0', serif;
+    --lyrics-table-font: /*'PT Sans', */'jf蘭陽黑體 1.0', 'HGSGothicE', sans-serif;
+    --lyrics-table-font-size: 1.5rem;
+    --headings-font: 'Outfit', 'jf蘭陽黑體 1.0', sans-serif;
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -8,7 +15,7 @@
 body {
     background-color: #0a0a0a;
     color: #ffffff;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--body-font);
     height: 100vh;
     overflow: hidden;
     display: flex;
@@ -18,7 +25,7 @@ body {
 
 /* Typography */
 .title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--headings-font);
     font-size: 3rem;
     font-weight: 700;
     margin-bottom: 0.5rem;
@@ -73,33 +80,105 @@ body {
 }
 
 .icon-btn {
-    background: none;
+    background: transparent;
     border: none;
     color: #fff;
     font-size: 1.5rem;
     cursor: pointer;
-    padding: 5px 10px;
-    transition: color 0.2s;
+    transition: color 0.2s ease, transform 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
 }
 
 .icon-btn:hover {
-    color: #a8edea;
-}
-
-.mode-btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
     color: #fff;
-    padding: 6px 16px;
-    border-radius: 20px;
-    cursor: pointer;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.9rem;
-    transition: all 0.2s ease;
+    transform: scale(1.1);
 }
 
-.mode-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
+.icon-btn.active {
+    color: #fff;
+}
+
+.icon-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.icon-btn:disabled:hover {
+    color: #fff;
+    transform: none;
+}
+
+/* Repeat Track Button - Pure Monochrome 3-State Toggle */
+#repeat-track-btn {
+    position: relative;
+    background: transparent;
+    border: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+/* 1. Off (完全不循環 / 關閉狀態): 幽暗半透明、無邊框、無底色 */
+#repeat-track-btn.repeat-off,
+#repeat-track-btn.inactive {
+    opacity: 0.35;
+    color: #ffffff;
+    background: transparent;
+    border: none;
+}
+
+#repeat-track-btn.repeat-off:hover,
+#repeat-track-btn.inactive:hover {
+    opacity: 0.8;
+    transform: scale(1.1);
+}
+
+/* 2. All & One (全曲循環 / 單曲循環): 純白高亮、無白邊框、無白色指示點 */
+#repeat-track-btn.repeat-all,
+#repeat-track-btn.repeat-one,
+#repeat-track-btn.active {
+    opacity: 1;
+    color: #ffffff;
+    background: transparent;
+    border: none;
+}
+
+#repeat-track-btn.repeat-all:hover,
+#repeat-track-btn.repeat-one:hover,
+#repeat-track-btn.active:hover {
+    transform: scale(1.1);
+}
+
+/* 3. Repeat 1 Badge: 僅在單曲循環時顯示精緻小角標「1」，全曲循環不標 */
+.repeat-badge {
+    display: none;
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    background: #ffffff;
+    color: #0a0a0a;
+    font-size: 8px;
+    font-weight: 700;
+    font-family: var(--headings-font, 'Outfit', sans-serif);
+    line-height: 1;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+
+#repeat-track-btn.repeat-one .repeat-badge {
+    display: flex;
+}
+
+.mode-icon {
+    font-size: 1.1rem;
 }
 
 /* Main Layout */
@@ -149,7 +228,7 @@ body {
 }
 
 .sidebar-header h2 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--headings-font);
     font-size: 1.2rem;
 }
 
@@ -194,6 +273,13 @@ body {
     font-weight: 300;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     transition: opacity 0.4s ease, transform 0.4s ease;
+    
+    /* GHSRobert added for 蘭陽明體 */
+    letter-spacing: 0.05em;
+    table {
+        letter-spacing: normal;
+    }
+
 }
 
 /* Player Wrapper */
@@ -243,6 +329,7 @@ body {
 
 /* Markdown Rendering Overrides */
 .lyrics-container {
+    position: relative;
     align-items: flex-start; /* top align */
     justify-content: flex-start;
     padding: 2rem;
@@ -260,6 +347,7 @@ body {
     width: 100%;
     max-width: 800px;
     margin: 0 auto;
+    padding-bottom: 50vh;
 }
 
 .validated-icon {
@@ -273,12 +361,14 @@ body {
     color: #a8edea;
     margin-top: 1.5rem;
     margin-bottom: 0.5rem;
+    font-family: var(--headings-font);
 }
 
 .lyrics-text h4 {
     margin-top: 1rem;
     margin-bottom: 0.5rem;
     color: #fff;
+    font-family: var(--headings-font);
 }
 
 .lyrics-text p {
@@ -324,10 +414,12 @@ body {
     width: 100%;
     border-collapse: collapse;
     margin-bottom: 1rem;
+    font-family: var(--lyrics-table-font);
+    font-size: var(--lyrics-table-font-size);
 }
 
 .lyrics-text th, .lyrics-text td {
-    border: 1px solid #333;
+    border: none;
     padding: 0.75rem;
     text-align: left;
 }

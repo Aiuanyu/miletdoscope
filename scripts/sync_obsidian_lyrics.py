@@ -42,6 +42,9 @@ def main():
     print(f"Scanning {OBSIDIAN_DIR} for Markdown files...")
     
     md_files = glob.glob(os.path.join(OBSIDIAN_DIR, '*.md'))
+    md_files.append('/Users/gjrobert/NAS/Obsidian/Main/titles/絆ノ奇跡.md')
+    # Because of macOS NFD vs NFC issues in globbing, use the exact decomposed filename found by ls:
+    md_files.append('/Users/gjrobert/NAS/Obsidian/Main/titles/コイコガレ.md')
     synced_content = {}
     
     for filepath in md_files:
@@ -54,7 +57,8 @@ def main():
         aliases.append(basename) # Fallback to filename
         
         # Clean up aliases (e.g., lowercasing for easier matching)
-        aliases = [a.lower() for a in aliases]
+        import unicodedata
+        aliases = [unicodedata.normalize('NFC', a).lower().replace('ё', 'ë').replace('Ё', 'ë') for a in aliases]
         
         print(f"Found lyrics for: {basename} (Validated: {is_validated})")
         synced_content[basename] = {
@@ -78,21 +82,49 @@ def main():
     playlist_data = json.loads(json_match.group(1))
     
     updated_count = 0
+    primary_lyrics_map = {} # Maps title_lower to the ID of the track that holds the actual lyrics
+
     for track in playlist_data:
-        title_lower = track['title'].lower()
+        # Check if the original full title matches an alias directly
+        full_title_lower = unicodedata.normalize('NFC', track['title']).strip().lower().replace('ё', 'ë').replace('Ё', 'ë')
+        
+        # Strip parenthesis and anything after a hyphen to ignore version suffixes
+        clean_title = re.sub(r'\(.*?\)', '', track['title'])
+        clean_title = re.sub(r'\s*-.*$', '', clean_title)
+        clean_title_lower = unicodedata.normalize('NFC', clean_title).strip().lower().replace('ё', 'ë').replace('Ё', 'ë')
         
         # Find matching content
         matched_body = None
         is_validated = False
+        matched_map_key = None
+        
         for key, data in synced_content.items():
-            if title_lower in data['aliases']:
+            if full_title_lower in data['aliases']:
                 matched_body = data['body']
                 is_validated = data['is_validated']
+                matched_map_key = full_title_lower
+                break
+            elif clean_title_lower in data['aliases']:
+                matched_body = data['body']
+                is_validated = data['is_validated']
+                matched_map_key = clean_title_lower
                 break
                 
         if matched_body:
-            track['lyrics'] = [{'time': 0, 'text': matched_body}]
-            track['validated'] = is_validated
+            if matched_map_key not in primary_lyrics_map:
+                # First time seeing this song: embed full lyrics
+                track['lyrics'] = [{'time': 0, 'text': matched_body}]
+                track['validated'] = is_validated
+                if 'lyrics_ref' in track:
+                    del track['lyrics_ref']
+                primary_lyrics_map[matched_map_key] = track['id']
+            else:
+                # We already have these lyrics: just reference the primary track
+                track['lyrics_ref'] = primary_lyrics_map[matched_map_key]
+                track['validated'] = is_validated
+                if 'lyrics' in track:
+                    del track['lyrics']
+            
             updated_count += 1
             
     print(f"Successfully updated {updated_count} tracks in playlist_data.")
