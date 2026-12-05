@@ -6,6 +6,12 @@
     --headings-font: 'Outfit', 'jf蘭陽黑體 1.0', sans-serif;
 }
 
+/* 字型直接宣告在內容容器上，不靠 body 繼承：
+   避免瀏覽器 userContent.css 的 body:lang(zh-TW) 字型規則經由繼承蓋掉本頁字型 */
+.overlay, .main-content, .sidebar, .lyrics-text, .lyrics-text p, .lyrics-text li, .lyrics-text blockquote {
+    font-family: var(--body-font);
+}
+
 * {
     margin: 0;
     padding: 0;
