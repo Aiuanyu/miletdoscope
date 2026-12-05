@@ -33,6 +33,15 @@ LYRICS_JS = ROOT / "js" / "lyrics_db.js"
 OUT_JS = ROOT / "js" / "yt_map.js"
 OUT_REPORT = ROOT / "docs" / "yt_map_report.md"
 
+# 人工補錄：自動比對判為不確定或找不到、經人工確認的曲子（Spotify id → (videoId, 曲名)）
+MANUAL_OVERRIDES = {
+    "5mAQI2SXYGhyGyfvEVjEaT": ("GLPqZl_4gxM", "Fire Arrow"),
+    "1fMuHK8DWgtSiNrEi5hTSn": ("BUbV10yimhI", "jam (feat. iri)"),
+    "64fy82xfHKKcJenT2vOwWX": ("bJyM5gROhK8", "Flare"),
+    "79TlP0sKVFyCHazSXYKeI6": ("oiMye9rSxsU", "Higher"),
+    "22US8etZJDzJoLP19uTqdg": ("0N3j1erm3-Y", "絆ノ奇跡"),
+}
+
 ARTIST_QUERY = "milet"
 ARTIST_NAME = "milet"
 DURATION_TOLERANCE_SEC = 3
@@ -351,10 +360,16 @@ def main():
 
     # 輸出 js/yt_map.js
     lines = ["const ytMap = {"]
+    auto_ids = {t["id"] for t in confident}
     for t in confident:
         title = t["title"].replace("\\", "\\\\").replace("\n", " ")
         vid = t["match"]["chosen"]["videoId"]
         lines.append(f'  "{t["id"]}": "{vid}", // {title}')
+    manual = [(sid, vid, title) for sid, (vid, title) in MANUAL_OVERRIDES.items() if sid not in auto_ids]
+    if manual:
+        lines.append("  // 以下為人工補錄（同曲不同專輯上架，或曲長差 4 秒內）")
+        for sid, vid, title in manual:
+            lines.append(f'  "{sid}": "{vid}", // {title}')
     lines.append("};")
     OUT_JS.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -409,6 +424,9 @@ def main():
     rep.append("")
 
     OUT_REPORT.write_text("\n".join(rep), encoding="utf-8")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import report_links
+    report_links.main()
 
     print(f"[完成] 收錄 {len(confident)}，不確定 {len(uncertain)}，找不到 {len(notfound)}，不能嵌入 {len(noembed)}", flush=True)
     print(f"[輸出] {OUT_JS}", flush=True)
