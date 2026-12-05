@@ -1,4 +1,16 @@
-const trackList = typeof playlistData !== 'undefined' ? playlistData : [];
+const allTracks = typeof playlistData !== 'undefined' ? playlistData : [];
+// 播放來源：預設 YouTube（需有 js/yt_map.js）；Spotify 版保留作備援
+//   ?player=s（或 spotify）→ Spotify；?player=y（或 youtube）→ 強制 YouTube
+//   舊參數 ?src=spotify 仍可用
+const PLAYER_SOURCE = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const p = (params.get('player') || '').toLowerCase();
+    const wantSpotify = p === 's' || p === 'spotify' || (!p && params.get('src') === 'spotify');
+    if (wantSpotify || typeof ytMap === 'undefined') return 'spotify';
+    return 'youtube';
+})();
+// YouTube 模式只收錄已有對照的曲子
+const trackList = PLAYER_SOURCE === 'youtube' ? allTracks.filter(t => ytMap[t.id]) : allTracks;
 let embedController = null;
 let currentTrackId = null;
 const MAX_HISTORY = 20;
@@ -257,10 +269,7 @@ function updateActiveSidebarItem(trackId) {
     });
 }
 
-// --- Spotify IFrame API ---
-window.onSpotifyIframeApiReady = (IFrameAPI) => {
-    const element = document.getElementById('embed-iframe');
-    
+function pickInitialTrackId() {
     let initialTrackId = '';
     const hash = window.location.hash.substring(1);
     
@@ -275,6 +284,14 @@ window.onSpotifyIframeApiReady = (IFrameAPI) => {
     if (!initialTrackId) {
         initialTrackId = trackList.length > 0 ? trackList[Math.floor(Math.random() * trackList.length)].id : '';
     }
+    return initialTrackId;
+}
+
+// --- Spotify IFrame API ---
+window.onSpotifyIframeApiReady = (IFrameAPI) => {
+    if (PLAYER_SOURCE !== 'spotify') return;
+    const element = document.getElementById('embed-iframe');
+    const initialTrackId = pickInitialTrackId();
     
     const options = {
         width: '100%',
@@ -293,6 +310,81 @@ window.onSpotifyIframeApiReady = (IFrameAPI) => {
 
     IFrameAPI.createController(element, options, callback);
 };
+
+// --- YouTube IFrame API ---
+// 以轉接層模擬 Spotify EmbedController（loadUri / play），並輪詢播放狀態，
+// 組成與 Spotify playback_update 相同格式的資料交給 handlePlaybackUpdate。
+let ytPlayer = null;
+const ytToSpotify = {};
+if (typeof ytMap !== 'undefined') {
+    Object.entries(ytMap).forEach(([sid, vid]) => { ytToSpotify[vid] = sid; });
+}
+
+function buildYouTubeUpdate(forceEnded = false) {
+    if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return null;
+    const state = ytPlayer.getPlayerState();
+    const duration = (ytPlayer.getDuration() || 0) * 1000;
+    const videoData = typeof ytPlayer.getVideoData === 'function' ? ytPlayer.getVideoData() : null;
+    const spotifyId = videoData ? ytToSpotify[videoData.video_id] : null;
+    return {
+        position: forceEnded ? duration : (ytPlayer.getCurrentTime() || 0) * 1000,
+        duration: duration,
+        isPaused: forceEnded ? false : state !== YT.PlayerState.PLAYING,
+        playingURI: spotifyId ? `spotify:track:${spotifyId}` : null
+    };
+}
+
+window.onYouTubeIframeAPIReady = () => {
+    if (PLAYER_SOURCE !== 'youtube') return;
+    const initialTrackId = pickInitialTrackId();
+
+    ytPlayer = new YT.Player('embed-iframe', {
+        width: '100%',
+        height: '200',
+        videoId: ytMap[initialTrackId],
+        playerVars: {
+            rel: 0,
+            playsinline: 1,
+            origin: window.location.origin
+        },
+        events: {
+            onReady: () => {
+                embedController = {
+                    loadUri(uri) {
+                        const sid = uri.split(':').pop();
+                        const vid = ytMap[sid];
+                        if (vid) ytPlayer.loadVideoById(vid);
+                    },
+                    play() { ytPlayer.playVideo(); }
+                };
+                setInterval(() => {
+                    const data = buildYouTubeUpdate();
+                    if (data) handlePlaybackUpdate(data);
+                }, 250);
+            },
+            onStateChange: (e) => {
+                if (e.data === YT.PlayerState.ENDED) {
+                    handlePlaybackUpdate(buildYouTubeUpdate(true));
+                }
+            },
+            onError: (e) => {
+                // 101 / 150：版權方禁止嵌入；100：影片不存在。直接跳下一首。
+                console.warn(`YouTube player error ${e.data}, skipping track.`);
+                setTimeout(playNextTrack, 1000);
+            }
+        }
+    });
+};
+
+function loadPlayerScript() {
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = PLAYER_SOURCE === 'youtube'
+        ? 'https://www.youtube.com/iframe_api'
+        : 'https://open.spotify.com/embed/iframe-api/v1';
+    document.head.appendChild(tag);
+}
+loadPlayerScript();
 
 function handlePlaybackUpdate(data) {
     if (!data) return;
@@ -540,12 +632,12 @@ function updateLyrics(trackId) {
     lyricsElement.classList.add('fade-out');
     
     setTimeout(() => {
-        const track = trackList.find(t => t.id === trackId);
+        const track = allTracks.find(t => t.id === trackId);
         let newLyrics = "♪ Enjoying milet's music... ♪";
         
         let targetTrack = track;
         if (track && track.lyrics_ref) {
-            targetTrack = trackList.find(t => t.id === track.lyrics_ref) || track;
+            targetTrack = allTracks.find(t => t.id === track.lyrics_ref) || track;
         }
 
         if (targetTrack && targetTrack.lyrics && targetTrack.lyrics.length > 0) {
