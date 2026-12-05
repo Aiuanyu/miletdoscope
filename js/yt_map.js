@@ -118,10 +118,42 @@ const ytMap = {
   "2gFSwfK1smPgeXWiZ45p7C": "Kq7QcgNW_KY", // Christmas Eve
   "3q6yeIR1h6kapNTfTTJN9M": "OHNswkU2xMU", // Perfect blue
   "3l6K3CclAllSl4mR5DreUx": "Xbu8_7a6mLg", // My Voice, My Life
-  // 以下為人工補錄（同曲不同專輯上架，或曲長差 4 秒內）
-  "5mAQI2SXYGhyGyfvEVjEaT": "GLPqZl_4gxM", // Fire Arrow
-  "1fMuHK8DWgtSiNrEi5hTSn": "BUbV10yimhI", // jam (feat. iri)
+  // 以下為人工補錄（scripts/build_yt_map.py 的 MANUAL_OVERRIDES；2026-12-05 依平哥找到的連結與武道館專輯複查）
+  "65DlhKHO2oQNat7V2iXGIy": "PlTXDqFILiQ", // 航海前夜
+  "4attjPgOtka3c2wqZrTDPI": "y7GfwidYwgc", // Reiwa
+  "1mAkfI6N1DSa8Z0jcuJOum": "aVvSi7r35hM", // レッドネオン
+  "5Ed03SNdYyL69YsW0pOfEz": "lE_JwmTi_fc", // Future Tone Bender
+  "6ts1KCOudfDYXYfyWtq0k1": "jg-uSq64Ru8", // おもかげ (produced by Vaundy)
+  "4hvEsIJr5MlTVKF68qRcWB": "A6sGWPr8B1I", // 邂逅
+  "4em6DN3DvQKTQH8dms0KGy": "KDM4nDP92fY", // Fly High - Orchestra Ver.
+  "22US8etZJDzJoLP19uTqdg": "0N3j1erm3-Y", // 絆ノ奇跡
+  "4ElhOPvkuYS9S25ylXqzTk": "QRVCYznn3J4", // コイコガレ
+  "0trOO8fKLKqEoV0fWm39l5": "7Pt-oQazicE", // Noёl In July
+  "25GrX05XS8ZvXMHhgkCCEX": "kOMpKc0-hJo", // 海原
+  "7tjbSp8SC0Gdmei2tDBxb1": "0UH7cQRFQL0", // My Dreams Are Made of Hell(Live at 日本武道館)
+  "0dfGBXT5ava4VoC1rq0LPC": "g3Vp8pGeMW8", // 邂逅(Live at 日本武道館)
+  "5GPnAvSePToOlRbXnGLuIV": "V6NBQ4GTYDM", // コイコガレ(Live at 日本武道館)
+  "7lIPS0upbwAbtICYbNkiJl": "Tt1oOs5a-zU", // おもかげ(Live at 日本武道館)
+  "595dbjQxb9iwW3ruAZmJ7F": "BIvQOoeBs1E", // 絆ノ奇跡(Live at 日本武道館)
+  "2a2QyniCnNcra1EU1Wekpx": "0031tmUFrzQ", // 航海前夜 (Live at Nippon Budokan "Ray of Water")
+  "1U4frFXhR3EBU2uWaYVPjr": "oNmV6v-xDe8", // 海原 (Live at Nippon Budokan "Ray of Water")
+  "5mAQI2SXYGhyGyfvEVjEaT": "vwGj-pSgwww", // Fire Arrow
+  "1fMuHK8DWgtSiNrEi5hTSn": "BUbV10yimhI", // jam
   "64fy82xfHKKcJenT2vOwWX": "bJyM5gROhK8", // Flare
   "79TlP0sKVFyCHazSXYKeI6": "oiMye9rSxsU", // Higher
-  "22US8etZJDzJoLP19uTqdg": "0N3j1erm3-Y", // 絆ノ奇跡
+  "6Z4AkZ7t1LiebfDzb5QysL": "RxxwdXBggr8", // Walkin' In My Lane(Live at 日本武道館)
+  "26fgFSNyJUD2WmipnQkgX6": "sjWaBiN5UBs", // Final Call(Live at 日本武道館)
+  "5ukG5SZtN8EczCw25wa9yD": "n_N-xjbI6T8", // Always You(Live at 日本武道館)
+  "4E5UjtswiW1BXEvuN8YpSf": "n0T2yP-a4ZU", // Ashes(Live at 日本武道館)
+  "2OyRLv0MuCTpHpuTS5xgaw": "7SjqGuUJmFI", // Prover(Live at 日本武道館)
+  "112ZGgNJgHS32JpJSOf1xQ": "soQlgOl9aaA", // inside you(Live at 日本武道館)
+  "10WYC2XMs7hdWfkla5EhHk": "ebD1KIRC1aU", // Dome(Live at 日本武道館)
+  "2XucTwrwLm0ykZpmqfaaTs": "TAIAQfP0JxY", // One Reason(Live at 日本武道館)
+  "64JtP1FmTZR4OV1YkDirjn": "4VPb2VlIOiQ", // Ordinary days(Live at 日本武道館)
+  "3nBsoQQ9lvEqt8RhGPmRi1": "BDJ0h2kV-iE", // jam(Live at 日本武道館)
+  "6blY3zstgaDAou7lnsa2rx": "u7EIKZA5Odw", // Again and Again(Live at 日本武道館)
+  "6y3uYgyTR2vo4sDcvVLwEC": "ZFHro1xIrGs", // Runway(Live at 日本武道館)
+  "4stUUCFBFS5dEgpTllRMgY": "KRwelk0WPcs", // Fine Line(Live at 日本武道館)
+  "4xFH5vLIvinWLhYQ8RALSJ": "6BDrPnHWwJU", // Flare(Live at 日本武道館)
+  "5aZTtZlH5VqnQVtWRPtrjS": "afsLxDZIYqE", // Cheat Day (feat. milet)
 };
