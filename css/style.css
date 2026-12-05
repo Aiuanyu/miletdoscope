@@ -285,8 +285,16 @@ body {
 /* Player Wrapper */
 .player-wrapper {
     margin-top: auto;
-    padding-top: 2rem;
+    padding-top: 1rem;
     width: 100%;
+    flex-shrink: 0;
+}
+
+/* YouTube 播放器固定用視窗高度比例，避免手機上佔掉太多歌詞空間 */
+.player-wrapper iframe[src*="youtube"] {
+    height: 18vh;
+    min-height: 100px;
+    display: block;
 }
 
 /* Animations */
@@ -336,7 +344,9 @@ body {
     overflow-y: auto;
     text-align: left;
     /* Fix scrolling area */
-    height: calc(100vh - 152px - 80px); /* Subtract player height and header */
+    /* 高度交給 flex 分配（扣掉上方按鈕與下方播放器後的剩餘空間） */
+    flex: 1;
+    min-height: 0;
 }
 
 .lyrics-text {
@@ -435,4 +445,44 @@ ruby {
 rt {
     font-size: 0.7em;
     color: #888;
+}
+
+/* 手機窄螢幕：縮小字級與留白，讓一屏能顯示更多歌詞 */
+@media (max-width: 600px) {
+    body, .main-content, .sidebar, .app-bg, .sidebar-hover-trigger {
+        height: 100dvh;
+    }
+    .main-content {
+        padding: 0.75rem 0.75rem 0.5rem;
+    }
+    .top-controls {
+        margin-bottom: 0.5rem;
+    }
+    .lyrics-container {
+        padding: 0.5rem 0.25rem;
+    }
+    .lyrics-text {
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+    }
+    .lyrics-text p {
+        margin-bottom: 0.6rem;
+        line-height: 1.5;
+    }
+    .lyrics-text table {
+        font-size: 1.05rem;
+    }
+    .lyrics-text th, .lyrics-text td {
+        padding: 0.35rem 0.3rem;
+    }
+    .lyrics-text hr {
+        margin: 1rem 0;
+    }
+    .lyrics-text h1 { font-size: 1.5rem; margin-top: 0.5rem; }
+    .lyrics-text h2 { font-size: 1.25rem; margin-top: 1rem; }
+    .lyrics-text ul, .lyrics-text ol { padding-left: 1.25rem; }
+    .lyrics-text blockquote { padding: 0.4rem 0.6rem; }
+    .player-wrapper {
+        padding-top: 0.5rem;
+    }
 }
