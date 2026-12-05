@@ -31,7 +31,17 @@ from ytmusicapi import YTMusic
 ROOT = Path(__file__).resolve().parent.parent
 LYRICS_JS = ROOT / "js" / "lyrics_db.js"
 OUT_JS = ROOT / "js" / "yt_map.js"
-OUT_REPORT = ROOT / "docs" / "yt_map_report.md"
+# 報告每次另存新檔（docs/yt_map_report-YYYYMMDD.md，UTC+8 日期），不覆蓋舊報告
+from datetime import datetime, timedelta, timezone
+RUN_DATE = datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")
+OUT_REPORT = ROOT / "docs" / f"yt_map_report-{RUN_DATE}.md"
+
+
+def load_existing_map():
+    """讀取既有 js/yt_map.js：回傳 {spotifyId: videoId}。檔案不存在則回傳空 dict。"""
+    if not OUT_JS.exists():
+        return {}
+    return dict(re.findall(r'"([A-Za-z0-9]{22})":\s*"([A-Za-z0-9_-]{11})"', OUT_JS.read_text(encoding="utf-8")))
 
 # 人工補錄：自動比對判為不確定或找不到、經人工確認的曲子（Spotify id → (videoId, 曲名)）
 MANUAL_OVERRIDES = {
@@ -356,6 +366,15 @@ def main():
     playlist = load_playlist()
     print(f"[清單] 共 {len(playlist)} 首", flush=True)
 
+    # 增量模式：既有 js/yt_map.js 已收錄（含人工補錄）的曲子沿用，不再比對
+    existing = load_existing_map()
+    total = len(playlist)
+    playlist = [t for t in playlist if t["id"] not in existing and t["id"] not in MANUAL_OVERRIDES]
+    print(f"[增量] 既有對照 {len(existing)} 首沿用，本次比對新曲 {len(playlist)} 首", flush=True)
+    if not playlist:
+        print("[完成] 沒有新曲，不更新 js/yt_map.js，也不產生報告", flush=True)
+        return
+
     yt = YTMusic()
     catalog = collect_catalog(yt)
 
@@ -390,14 +409,23 @@ def main():
         if i % 20 == 0:
             print(f"  進度 {i}/{len(playlist)}", flush=True)
 
-    # 輸出 js/yt_map.js
-    lines = ["const ytMap = {"]
-    auto_ids = {t["id"] for t in confident}
+    # 輸出 js/yt_map.js：既有內容原樣保留，新曲接在最後
+    if existing:
+        old = OUT_JS.read_text(encoding="utf-8").rstrip()
+        assert old.endswith("};")
+        lines = [old[:-2].rstrip("\n")]
+        if confident:
+            lines.append(f"  // {RUN_DATE} 新增（自動比對）")
+        auto_ids = set(existing)
+    else:
+        lines = ["const ytMap = {"]
+        auto_ids = set()
+    auto_ids |= {t["id"] for t in confident}
     for t in confident:
         title = t["title"].replace("\\", "\\\\").replace("\n", " ")
         vid = t["match"]["chosen"]["videoId"]
         lines.append(f'  "{t["id"]}": "{vid}", // {title}')
-    manual = [(sid, vid, title) for sid, (vid, title) in MANUAL_OVERRIDES.items() if sid not in auto_ids]  # 自動已收錄者不重複
+    manual = [] if existing else [(sid, vid, title) for sid, (vid, title) in MANUAL_OVERRIDES.items() if sid not in auto_ids]  # 從零重建時才寫入人工補錄
     if manual:
         lines.append("  // 以下為人工補錄（同曲不同專輯上架，或曲長差 4 秒內）")
         for sid, vid, title in manual:
@@ -410,8 +438,9 @@ def main():
         return f"`{c['videoId']}` {c['title']}（{c.get('album') or '—'}，{c.get('videoType') or '類型未知'}，曲長 {fmt_sec(c.get('duration_seconds'))}）"
 
     rep = []
-    rep.append("# milet YouTube Music 對照表報告\n")
-    rep.append(f"- 清單總數：{len(playlist)}")
+    rep.append(f"# milet YouTube Music 對照表報告（{RUN_DATE}）\n")
+    rep.append(f"- 曲庫總數：{total}；既有對照沿用：{total - len(playlist)}")
+    rep.append(f"- 本次比對新曲：{len(playlist)}")
     rep.append(f"- 有把握（收錄於 js/yt_map.js）：{len(confident)}")
     rep.append(f"- 不確定（未收錄）：{len(uncertain)}")
     rep.append(f"- 找不到：{len(notfound)}")
@@ -458,7 +487,7 @@ def main():
     OUT_REPORT.write_text("\n".join(rep), encoding="utf-8")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import report_links
-    report_links.main()
+    report_links.main(OUT_REPORT)
 
     print(f"[完成] 收錄 {len(confident)}，不確定 {len(uncertain)}，找不到 {len(notfound)}，不能嵌入 {len(noembed)}", flush=True)
     print(f"[輸出] {OUT_JS}", flush=True)

@@ -54,4 +54,6 @@
 
 - 分支 `feat/youtube-player`：預設用 YouTube 播放，網址加 `?src=spotify` 會切回原本的 Spotify。
 - 對照表 `js/yt_map.js` 由 `scripts/build_yt_map.py` 自動比對產出，共 119 首，另外人工補錄 5 首，合計 124／156。
-- 沒有對照的 32 首（大多是 Live at 日本武道館版本，或日文標題搜尋不到的曲子）在 YouTube 模式下不出現，明細見 `docs/yt_map_report.md`。
+- 沒有對照的 32 首（大多是 Live at 日本武道館版本，或日文標題搜尋不到的曲子）在 YouTube 模式下不出現，明細見 `docs/yt_map_report-20261205.md`。
+- 2026-12-05 補齊：依平哥找到的連結與兩張武道館專輯補錄，**156／156 首全數收錄**。
+- 以後新增曲子時重跑 `scripts/build_yt_map.py`（增量模式）：只比對 `js/yt_map.js` 裡還沒有的曲子，新曲接在對照表最後，另外產生 `docs/yt_map_report-<日期>.md`。

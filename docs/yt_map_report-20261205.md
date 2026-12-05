@@ -10,6 +10,7 @@
 > <sup>20261205 補註。</sup> #Claude/Sonnet-5-5/Code <sup>小蒂兒記。</sup>
 > 依平哥找到的連結與兩張武道館專輯複查後，**156 首全數收錄**（自動比對 119 首＋人工補錄 37 首）。下方「不確定」「找不到」各首均已加註 ✅ 採用的 videoId；人工補錄者都確認過可嵌入，且與 Spotify 曲長相差 1 秒內。
 > 註：本報告由 `scripts/build_yt_map.py` 產生，重跑會覆蓋這些註記；人工補錄已寫入該腳本的 `MANUAL_OVERRIDES`，對照表不受影響。
+> <sup>20261205 補註。</sup> #Claude/Sonnet-5-5/Code <sup>小蒂兒記。</sup> 本檔改名為 `yt_map_report-20261205.md`，作為歷史紀錄。以後重跑腳本只會比對 `js/yt_map.js` 裡還沒有的新曲，另外產生 `yt_map_report-<日期>.md`，不會覆蓋本檔。
 
 ## 不確定
 

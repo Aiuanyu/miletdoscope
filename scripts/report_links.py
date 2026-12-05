@@ -6,14 +6,13 @@
 - 依 js/yt_map.js 產生「已收錄」表格（含 YouTube Music 與 Spotify 連結）
 
 可重複執行（不會重複加連結）。build_yt_map.py 輸出報告後會自動呼叫；
-也可以單獨執行：python3 scripts/report_links.py
+也可以單獨執行：python3 scripts/report_links.py [報告路徑]（省略則處理最新一份 docs/yt_map_report-*.md）
 """
 import re
 import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT = ROOT / "docs" / "yt_map_report.md"
 YT_MAP_JS = ROOT / "js" / "yt_map.js"
 
 YTM = "https://music.youtube.com/watch?v={}"
@@ -52,13 +51,17 @@ def linkify(text: str, ytmap_js: str) -> str:
     return text
 
 
-def main():
-    REPORT.write_text(
-        linkify(REPORT.read_text(encoding="utf-8"), YT_MAP_JS.read_text(encoding="utf-8")),
+def main(report=None):
+    if report is None:
+        report = sorted((ROOT / "docs").glob("yt_map_report-*.md"))[-1]
+    report = Path(report)
+    report.write_text(
+        linkify(report.read_text(encoding="utf-8"), YT_MAP_JS.read_text(encoding="utf-8")),
         encoding="utf-8",
     )
-    print(f"[輸出] {REPORT}")
+    print(f"[輸出] {report}")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1] if len(sys.argv) > 1 else None)
