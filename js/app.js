@@ -1,7 +1,14 @@
 const allTracks = typeof playlistData !== 'undefined' ? playlistData : [];
-// 播放來源：預設 YouTube（需有 js/yt_map.js），網址加 ?src=spotify 可切回 Spotify
-const PLAYER_SOURCE = (new URLSearchParams(window.location.search).get('src') === 'spotify' || typeof ytMap === 'undefined')
-    ? 'spotify' : 'youtube';
+// 播放來源：預設 YouTube（需有 js/yt_map.js）；Spotify 版保留作備援
+//   ?player=s（或 spotify）→ Spotify；?player=y（或 youtube）→ 強制 YouTube
+//   舊參數 ?src=spotify 仍可用
+const PLAYER_SOURCE = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const p = (params.get('player') || '').toLowerCase();
+    const wantSpotify = p === 's' || p === 'spotify' || (!p && params.get('src') === 'spotify');
+    if (wantSpotify || typeof ytMap === 'undefined') return 'spotify';
+    return 'youtube';
+})();
 // YouTube 模式只收錄已有對照的曲子
 const trackList = PLAYER_SOURCE === 'youtube' ? allTracks.filter(t => ytMap[t.id]) : allTracks;
 let embedController = null;
